@@ -14,8 +14,7 @@ task = """
 def llm_output(task):
 
     ui_code_instructions = """ 
-        Your job is to use scratch json code to create software. You can find the correct json at https://github.com/scratchfoundation/scratch-vm/tree/develop 
-        and other online sources. Please return the json and nothing else. 
+        Your job is to use  blockly json code to create software. You can find the correct json at https://developers.google.com/blockly/reference/js/blockly. Please return the json and nothing else. 
         """    
     message = client.messages.create(
         max_tokens=8192,
@@ -29,25 +28,23 @@ def llm_output(task):
     )
     return message.content[0].text
 
-def verify_scratch_json(scratch_json_string):
-    scratch_json_string = scratch_json_string.strip()
-    if scratch_json_string.startswith('```json'):
-        scratch_json_string = scratch_json_string[7:]
-    if scratch_json_string.startswith('```'):
-        scratch_json_string = scratch_json_string[3:]
-    if scratch_json_string.endswith('```'):
-        scratch_json_string = scratch_json_string[:-3]  #
-    scratch_json_string = scratch_json_string.strip()
+def verify_blockly_json(json_string):
+    json_string = json_string.strip()
+    if json_string.startswith('```json'):
+        json_string = json_string[7:]
+    if json_string.startswith('```'):
+        json_string = json_string[3:]
+    if json_string.endswith('```'):
+        json_string = json_string[:-3]  #
+    json_string = json_string.strip()
 
-    # Parse and ensure projectVersion is set
-    project_data = json.loads(scratch_json_string)
-    if 'projectVersion' not in project_data:
-        project_data['projectVersion'] = 3
+    # Parse the Blockly JSON
+    project_data = json.loads(json_string)
 
-    with open('project.json', 'w') as f:
+    with open('blockly_workspace.json', 'w') as f:
         json.dump(project_data, f, indent=2)
 
-    result = subprocess.run(['node', 'run_scratch.js'], capture_output=True, text=True)
+    result = subprocess.run(['node', 'run_blockly.js'], capture_output=True, text=True)
 
     if result.returncode != 0:
         print(f"Error running Node.js script:")
@@ -62,6 +59,6 @@ def verify_scratch_json(scratch_json_string):
     return final_vars
 
 if __name__ == '__main__':
-    scratch_json = llm_output(task)
-    results = verify_scratch_json(scratch_json)
-    print(f"The calculated sum is: {results.get('sum')}")
+    blockly_json = llm_output(task)
+    results = verify_blockly_json(blockly_json)
+    print(f"The calculated sum is: {results}")
